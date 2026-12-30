@@ -1,0 +1,37 @@
+import { Link, Outlet } from "react-router-dom";
+import { brand } from "../brand";
+
+export default function Layout() {
+  return (
+    <div className="app">
+      {brand.demo.enabled && (
+        <div className="demo-banner" role="note">
+          <strong>{brand.demo.label}</strong> · {brand.demo.banner}
+        </div>
+      )}
+
+      <header className="site-header">
+        <Link to="/" className="brand-link" aria-label={`${brand.name} home`}>
+          <span className="logo">{brand.logoText}</span>
+          <span className="brand-name">{brand.name}</span>
+          {brand.demo.enabled && <span className="demo-pill">{brand.demo.label}</span>}
+        </Link>
+        <Link to="/signup" className="btn btn-small">
+          Join the VIP list
+        </Link>
+      </header>
+
+      <main className="site-main">
+        <Outlet />
+      </main>
+
+      <footer className="site-footer">
+        <span>
+          © {new Date().getFullYear()} {brand.name}
+          {brand.demo.enabled ? ` (${brand.demo.label})` : ""}
+        </span>
+        <Link to="/privacy">Privacy notice</Link>
+      </footer>
+    </div>
+  );
+}

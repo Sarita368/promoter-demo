@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules
+dist
+
+# secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+
+# Supabase local state
+supabase/.temp
+supabase/.branches
+
+# Netlify local state
+.netlify
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
