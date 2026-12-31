@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { supabase } from "../../lib/supabase";
+import { fmtDateTime } from "../../lib/format";
+import type { EventRow } from "../../lib/types";
+
+type GuestLite = {
+  id: string;
+  genres: string[];
+  created_at: string;
+  marketing_consent: boolean;
+};
+type Link_ = { event_id: string; checked_in_at: string | null };
+
+export default function Dashboard() {
+  const [state, setState] = useState<"loading" | "error" | "ready">("loading");
+  const [guests, setGuests] = useState<GuestLite[]>([]);
+  const [events, setEvents] = useState<EventRow[]>([]);
+  const [links, setLinks] = useState<Link_[]>([]);
+
+  useEffect(() => {
+    Promise.all([
+      supabase.from("guests").select("id,genres,created_at,marketing_consent"),
+      supabase.from("events").select("*").order("event_date", { ascending: false }),
+      supabase.from("guest_events").select("event_id,checked_in_at"),
+    ]).then(([g, e, l]) => {
+      if (g.error || e.error || l.error) return setState("error");
+      setGuests((g.data ?? []) as GuestLite[]);
+      setEvents((e.data ?? []) as EventRow[]);
+      setLinks((l.data ?? []) as Link_[]);
+      setState("ready");
+    });
+  }, []);
+
+  const stats = useMemo(() => {
+    const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const genreCounts = new Map<string, number>();
+    for (const g of guests) for (const x of g.genres) genreCounts.set(x, (genreCounts.get(x) ?? 0) + 1);
+    const genres = [...genreCounts.entries()].sort((a, b) => b[1] - a[1]);
+    return {
+      total: guests.length,
+      lastWeek: guests.filter((g) => new Date(g.created_at).getTime() >= weekAgo).length,
+      consented: guests.filter((g) => g.marketing_consent).length,
+      listed: links.length,
+      arrived: links.filter((l) => l.checked_in_at).length,
+      genres,
+      maxGenre: genres[0]?.[1] ?? 1,
+    };
+  }, [guests, links]);
+
+  if (state === "loading") return <p className="muted">Loading…</p>;
+  if (state === "error")
+    return <p className="notice">Couldn't load the numbers. Check you're signed in as an admin.</p>;
+
+  const perEvent = events.map((ev) => {
+    const mine = links.filter((l) => l.event_id === ev.id);
+    return { ev, listed: mine.length, arrived: mine.filter((l) => l.checked_in_at).length };
+  });
+
+  return (
+    <>
+      <h1>Dashboard</h1>
+
+      <div className="stat-grid">
+        <div className="stat">
+          <span className="stat-num">{stats.total}</span>
+          <span className="muted">Total sign-ups</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{stats.lastWeek}</span>
+          <span className="muted">Last 7 days</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{stats.consented}</span>
+          <span className="muted">Agreed to marketing</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">
+            {stats.arrived}
+            <small> / {stats.listed}</small>
+          </span>
+          <span className="muted">Arrived / on lists</span>
+        </div>
+      </div>
+
+      <h2>Popular genres</h2>
+      <div className="card">
+        {stats.genres.length === 0 && <p className="muted">No sign-ups yet.</p>}
+        {stats.genres.map(([name, count]) => (
+          <div className="bar-row" key={name}>
+            <span className="bar-label">{name}</span>
+            <span className="bar-track">
+              <span className="bar-fill" style={{ width: `${(count / stats.maxGenre) * 100}%` }} />
+            </span>
+            <span className="bar-count">{count}</span>
+          </div>
+        ))}
+      </div>
+
+      <h2>Attendance by event</h2>
+      <ul className="event-list">
+        {perEvent.map(({ ev, listed, arrived }) => (
+          <li key={ev.id} className="card event-card">
+            <div>
+              <p className="event-date">{fmtDateTime(ev.event_date)}</p>
+              <h3>{ev.title}</h3>
+              <p className="muted">
+                {ev.venue}
+                {!ev.is_published && " · not published"}
+              </p>
+            </div>
+            <div className="event-actions">
+              <strong>
+                {arrived} arrived / {listed} listed
+                {ev.capacity ? ` · capacity ${ev.capacity}` : ""}
+              </strong>
+              <Link to={`/admin/events/${ev.id}`} className="btn btn-outline btn-small">
+                Open guest list
+              </Link>
+            </div>
+          </li>
+        ))}
+        {perEvent.length === 0 && <p className="muted">No events yet.</p>}
+      </ul>
+    </>
+  );
+}

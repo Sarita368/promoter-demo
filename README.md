@@ -4,14 +4,21 @@ A demo of an events / VIP guestlist system for a London promoter. **Placeholder 
 
 Stack: React + TypeScript (Vite), Supabase (PostgreSQL + logins), Netlify.
 
-## What's built so far
+## What's built
 
-- Public landing page with upcoming events
+**Public side** (for people who go to the nights)
+- Landing page with upcoming events
 - VIP list sign-up (name, email, music styles, **unticked** marketing consent box)
 - Confirmation screen and privacy notice
-- Database with row-level security: the public **cannot read** guest details
 
-Coming next: admin login, guest search/filter, events editor, door check-in, CSV export, totals.
+**Private admin side** (for the promoter and door team), at `/admin`
+- Login (invite-only)
+- Dashboard: sign-ups, last 7 days, marketing consent, popular genres, attendance by event
+- Guests: search, filter by genre / event / consent, edit, delete, export CSV
+- Events: create, edit, publish/unpublish, delete
+- Door check-in per event, designed for a phone: big buttons, search, add or remove people, CSV export
+
+The database has row-level security: the public **cannot read** guest details.
 
 ## Setup (Windows, VS Code)
 
@@ -40,14 +47,15 @@ Open `.env` and fill in the Project URL and the **anon** key (Supabase: Project 
 ```powershell
 npm run dev
 ```
-Open http://localhost:5173
+Open the "Local:" address it prints (usually http://localhost:5173). Admin is at `/admin`.
 
-### 5. Make yourself an admin (needed for the admin area, coming next)
-1. Supabase: **Authentication > Users > Add user > Create new user** (your email and a strong password).
-2. Copy that user's ID, then run in the SQL Editor:
+### 5. Make yourself an admin
+1. Supabase: **Authentication > Users > Add user > Create new user**. Enter your email and a strong password, and tick **Auto Confirm User**.
+2. Click the new user and copy their **User UID**, then run in the SQL Editor:
    ```sql
-   insert into public.admins (user_id) values ('PASTE-USER-ID-HERE');
+   insert into public.admins (user_id) values ('PASTE-USER-UID-HERE');
    ```
+3. Go to `/admin/login` and sign in. Anyone who has a login but isn't in the `admins` table sees "No access" and the database returns them nothing.
 
 ### 6. Deploy to Netlify
 - Connect the GitHub repo. Build command `npm run build`, publish folder `dist` (already in `netlify.toml`).

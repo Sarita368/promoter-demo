@@ -30,7 +30,10 @@ export default function Layout() {
           © {new Date().getFullYear()} {brand.name}
           {brand.demo.enabled ? ` (${brand.demo.label})` : ""}
         </span>
-        <Link to="/privacy">Privacy notice</Link>
+        <span className="footer-links">
+          <Link to="/privacy">Privacy notice</Link>
+          <Link to="/admin">Admin</Link>
+        </span>
       </footer>
     </div>
   );
