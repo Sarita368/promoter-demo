@@ -583,3 +583,17 @@ input[type="search"] {
   cursor: pointer;
   min-height: 40px;
 }
+
+input[type="tel"] {
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  min-height: 44px;
+}
+fieldset.field .consent {
+  margin: 0.35rem 0;
+}

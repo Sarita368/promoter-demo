@@ -7,7 +7,7 @@ export const brand = {
   // PLACEHOLDER brand: not a real business
   name: "Nightfall Events",
   shortName: "Nightfall",
-  tagline: "First access to tickets, guestlist and secret locations.",
+  tagline: "London's after-dark events: first access to tickets, guestlist and secret locations.",
   city: "London",
 
   // Shown in the header instead of an image logo. Replace with an <img> later.
@@ -27,6 +27,13 @@ export const brand = {
     success: "#4ade80",
   },
 
+  // Button wording (from Paul's brief)
+  copy: {
+    heroButton: "Sign Up For Early Access",
+    eventButton: "Get Notified",
+    formButton: "Join The List",
+  },
+
   // Demo labelling (turn off with demo.enabled = false for a real build)
   demo: {
     enabled: true,
@@ -42,8 +49,12 @@ export const brand = {
     retention: "Demo submissions are deleted regularly.",
   },
 
-  // The exact wording shown next to the (unticked) consent box.
-  // It is stored with each sign-up as proof of what the person agreed to.
-  consentText:
-    "I agree to receive marketing about events and guestlists from Nightfall Events by email. I can unsubscribe at any time.",
+  // Consent wording shown next to each (unticked) box. The wording of every box a
+  // person ticks is stored with their sign-up as proof of what they agreed to.
+  consent: {
+    email: "I agree to receive event updates and offers from Nightfall Events by email.",
+    sms: "I agree to receive event updates and offers from Nightfall Events by SMS.",
+    whatsapp: "I agree to receive event updates and offers from Nightfall Events by WhatsApp.",
+    footer: "You can unsubscribe at any time.",
+  },
 } as const;

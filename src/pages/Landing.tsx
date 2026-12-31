@@ -45,7 +45,7 @@ export default function Landing() {
         <h1>{brand.name}</h1>
         <p className="lead">{brand.tagline}</p>
         <Link to="/signup" className="btn">
-          Join the VIP list
+          {brand.copy.heroButton}
         </Link>
       </section>
 
@@ -75,7 +75,7 @@ export default function Landing() {
               <div className="event-actions">
                 {ev.genre && <span className="tag">{ev.genre}</span>}
                 <Link to={`/signup?event=${ev.id}`} className="btn btn-outline btn-small">
-                  Get on the list
+                  {brand.copy.eventButton}
                 </Link>
               </div>
             </li>

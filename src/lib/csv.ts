@@ -12,7 +12,8 @@ export function toCsv(rows: Cell[][]): string {
       row
         .map((cell) => {
           let s = cell === null || cell === undefined ? "" : String(cell);
-          if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+          // Phone numbers like +447700900001 are safe, so they keep their "+"
+          if (/^[=+\-@\t\r]/.test(s) && !/^\+[0-9]{9,15}$/.test(s)) s = `'${s}`;
           if (/[",\n\r]/.test(s)) s = `"${s.replace(/"/g, '""')}"`;
           return s;
         })

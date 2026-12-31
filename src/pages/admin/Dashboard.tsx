@@ -8,7 +8,9 @@ type GuestLite = {
   id: string;
   genres: string[];
   created_at: string;
-  marketing_consent: boolean;
+  email_consent: boolean;
+  sms_consent: boolean;
+  whatsapp_consent: boolean;
 };
 type Link_ = { event_id: string; checked_in_at: string | null };
 
@@ -20,7 +22,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from("guests").select("id,genres,created_at,marketing_consent"),
+      supabase.from("guests").select("id,genres,created_at,email_consent,sms_consent,whatsapp_consent"),
       supabase.from("events").select("*").order("event_date", { ascending: false }),
       supabase.from("guest_events").select("event_id,checked_in_at"),
     ]).then(([g, e, l]) => {
@@ -40,7 +42,9 @@ export default function Dashboard() {
     return {
       total: guests.length,
       lastWeek: guests.filter((g) => new Date(g.created_at).getTime() >= weekAgo).length,
-      consented: guests.filter((g) => g.marketing_consent).length,
+      email: guests.filter((g) => g.email_consent).length,
+      sms: guests.filter((g) => g.sms_consent).length,
+      whatsapp: guests.filter((g) => g.whatsapp_consent).length,
       listed: links.length,
       arrived: links.filter((l) => l.checked_in_at).length,
       genres,
@@ -71,8 +75,16 @@ export default function Dashboard() {
           <span className="muted">Last 7 days</span>
         </div>
         <div className="stat">
-          <span className="stat-num">{stats.consented}</span>
-          <span className="muted">Agreed to marketing</span>
+          <span className="stat-num">{stats.email}</span>
+          <span className="muted">OK to email</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{stats.sms}</span>
+          <span className="muted">OK to SMS</span>
+        </div>
+        <div className="stat">
+          <span className="stat-num">{stats.whatsapp}</span>
+          <span className="muted">OK to WhatsApp</span>
         </div>
         <div className="stat">
           <span className="stat-num">

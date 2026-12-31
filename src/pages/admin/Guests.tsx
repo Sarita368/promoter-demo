@@ -1,9 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
-import { GENRES } from "../../lib/genres";
+import { CITIES, GENRES } from "../../lib/genres";
 import { downloadCsv } from "../../lib/csv";
 import { fmtDate, todayStamp } from "../../lib/format";
+import { normalizePhone } from "../../lib/phone";
 import type { EventRow, Guest } from "../../lib/types";
+
+type Channel = "" | "email" | "sms" | "whatsapp" | "none";
+
+function channelsOf(g: Pick<Guest, "email_consent" | "sms_consent" | "whatsapp_consent">) {
+  return [g.email_consent && "Email", g.sms_consent && "SMS", g.whatsapp_consent && "WhatsApp"]
+    .filter(Boolean)
+    .join(", ");
+}
 
 export default function Guests() {
   const [guests, setGuests] = useState<Guest[]>([]);
@@ -13,7 +22,8 @@ export default function Guests() {
   const [q, setQ] = useState("");
   const [genre, setGenre] = useState("");
   const [eventId, setEventId] = useState("");
-  const [consent, setConsent] = useState<"" | "yes" | "no">("");
+  const [city, setCity] = useState("");
+  const [channel, setChannel] = useState<Channel>("");
 
   const [editing, setEditing] = useState<Guest | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -41,15 +51,23 @@ export default function Guests() {
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return guests.filter((g) => {
-      if (needle && !g.name.toLowerCase().includes(needle) && !g.email.toLowerCase().includes(needle))
+      if (
+        needle &&
+        !g.name.toLowerCase().includes(needle) &&
+        !g.email.toLowerCase().includes(needle) &&
+        !(g.phone ?? "").includes(needle.replace(/[ \-()]/g, ""))
+      )
         return false;
       if (genre && !g.genres.includes(genre)) return false;
       if (eventId && !g.guest_events.some((l) => l.event_id === eventId)) return false;
-      if (consent === "yes" && !g.marketing_consent) return false;
-      if (consent === "no" && g.marketing_consent) return false;
+      if (city && g.city !== city) return false;
+      if (channel === "email" && !g.email_consent) return false;
+      if (channel === "sms" && !g.sms_consent) return false;
+      if (channel === "whatsapp" && !g.whatsapp_consent) return false;
+      if (channel === "none" && (g.email_consent || g.sms_consent || g.whatsapp_consent)) return false;
       return true;
     });
-  }, [guests, q, genre, eventId, consent]);
+  }, [guests, q, genre, eventId, city, channel]);
 
   async function remove(g: Guest) {
     const ok = window.confirm(
@@ -64,14 +82,32 @@ export default function Guests() {
 
   function exportCsv() {
     const rows = [
-      ["Name", "Email", "Genres", "Marketing consent", "Consent date", "Signed up", "Events"],
+      [
+        "Name",
+        "Email",
+        "Phone",
+        "City",
+        "Genres",
+        "Email OK",
+        "SMS OK",
+        "WhatsApp OK",
+        "Consent date",
+        "Signed up",
+        "Signed up from",
+        "Events",
+      ],
       ...filtered.map((g) => [
         g.name,
         g.email,
+        g.phone ?? "",
+        g.city,
         g.genres.join("; "),
-        g.marketing_consent ? "Yes" : "No",
+        g.email_consent ? "Yes" : "No",
+        g.sms_consent ? "Yes" : "No",
+        g.whatsapp_consent ? "Yes" : "No",
         g.consent_at ? fmtDate(g.consent_at) : "",
         fmtDate(g.created_at),
+        g.source_event_id ? (eventTitle.get(g.source_event_id) ?? "") : "General list",
         g.guest_events.map((l) => eventTitle.get(l.event_id) ?? "").join("; "),
       ]),
     ];
@@ -94,7 +130,7 @@ export default function Guests() {
       <div className="filters card">
         <input
           type="search"
-          placeholder="Search name or email"
+          placeholder="Search name, email or phone"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           aria-label="Search guests"
@@ -113,14 +149,22 @@ export default function Guests() {
             </option>
           ))}
         </select>
+        <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
+          <option value="">Any city</option>
+          {CITIES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
+        </select>
         <select
-          value={consent}
-          onChange={(e) => setConsent(e.target.value as "" | "yes" | "no")}
-          aria-label="Filter by marketing consent"
+          value={channel}
+          onChange={(e) => setChannel(e.target.value as Channel)}
+          aria-label="Filter by how we may contact them"
         >
-          <option value="">Any consent</option>
-          <option value="yes">Agreed to marketing</option>
-          <option value="no">Not agreed</option>
+          <option value="">Any contact consent</option>
+          <option value="email">OK to email</option>
+          <option value="sms">OK to SMS</option>
+          <option value="whatsapp">OK to WhatsApp</option>
+          <option value="none">No consent</option>
         </select>
       </div>
 
@@ -131,7 +175,7 @@ export default function Guests() {
       )}
 
       <p className="muted small">
-        Showing {filtered.length} of {guests.length}
+        Showing {filtered.length} of {guests.length}. Only message people for the channels they agreed to.
       </p>
 
       <ul className="rows">
@@ -140,6 +184,7 @@ export default function Guests() {
             <div className="row-main">
               <strong>{g.name}</strong>
               <span className="muted">{g.email}</span>
+              {g.phone && <span className="muted">{g.phone}</span>}
               <div className="tags">
                 {g.genres.map((x) => (
                   <span key={x} className="tag">
@@ -148,10 +193,11 @@ export default function Guests() {
                 ))}
               </div>
               <span className="muted small">
-                Joined {fmtDate(g.created_at)} ·{" "}
-                {g.marketing_consent ? "marketing OK" : "no marketing consent"}
+                {g.city} · joined {fmtDate(g.created_at)} ·{" "}
+                {channelsOf(g) ? `OK to contact by ${channelsOf(g)}` : "no contact consent"}
+                {g.source_event_id && ` · from ${eventTitle.get(g.source_event_id) ?? "an event"}`}
                 {g.guest_events.length > 0 &&
-                  ` · ${g.guest_events.map((l) => eventTitle.get(l.event_id) ?? "event").join(", ")}`}
+                  ` · on list: ${g.guest_events.map((l) => eventTitle.get(l.event_id) ?? "event").join(", ")}`}
               </span>
             </div>
             <div className="row-actions">
@@ -182,6 +228,19 @@ export default function Guests() {
   );
 }
 
+type Editable = Pick<
+  Guest,
+  | "id"
+  | "name"
+  | "email"
+  | "phone"
+  | "city"
+  | "genres"
+  | "email_consent"
+  | "sms_consent"
+  | "whatsapp_consent"
+>;
+
 function GuestEditor({
   guest,
   onClose,
@@ -189,12 +248,16 @@ function GuestEditor({
 }: {
   guest: Guest;
   onClose: () => void;
-  onSaved: (g: Pick<Guest, "id" | "name" | "email" | "genres" | "marketing_consent">) => void;
+  onSaved: (g: Editable) => void;
 }) {
   const [name, setName] = useState(guest.name);
   const [email, setEmail] = useState(guest.email);
+  const [phone, setPhone] = useState(guest.phone ?? "");
+  const [city, setCity] = useState(guest.city);
   const [genres, setGenres] = useState<string[]>(guest.genres);
-  const [consent, setConsent] = useState(guest.marketing_consent);
+  const [emailC, setEmailC] = useState(guest.email_consent);
+  const [smsC, setSmsC] = useState(guest.sms_consent);
+  const [waC, setWaC] = useState(guest.whatsapp_consent);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -211,8 +274,24 @@ function GuestEditor({
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cleanEmail)) return setError("That email doesn't look right.");
     if (genres.length === 0) return setError("Pick at least one genre.");
 
+    const cleanPhone = normalizePhone(phone);
+    if (cleanPhone === "invalid") return setError("That phone number doesn't look right.");
+    const wantsPhone = smsC || waC;
+    if (wantsPhone && !cleanPhone) return setError("SMS or WhatsApp is ticked, so a phone number is needed.");
+    // We only keep a number for someone who agreed to be contacted on it
+    const finalPhone = wantsPhone ? cleanPhone : null;
+
     setBusy(true);
-    const update = { name: cleanName, email: cleanEmail, genres, marketing_consent: consent };
+    const update = {
+      name: cleanName,
+      email: cleanEmail,
+      phone: finalPhone,
+      city,
+      genres,
+      email_consent: emailC,
+      sms_consent: smsC,
+      whatsapp_consent: waC,
+    };
     const { error: err } = await supabase.from("guests").update(update).eq("id", guest.id);
     setBusy(false);
     if (err) {
@@ -228,12 +307,24 @@ function GuestEditor({
       <form className="modal card form" onSubmit={save}>
         <h2>Edit guest</h2>
         <label className="field">
-          <span>Name</span>
+          <span>First name</span>
           <input type="text" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="field">
           <span>Email</span>
           <input type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Phone</span>
+          <input type="tel" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>City</span>
+          <select value={city} onChange={(e) => setCity(e.target.value)}>
+            {CITIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </select>
         </label>
         <fieldset className="field">
           <legend>Genres</legend>
@@ -246,10 +337,21 @@ function GuestEditor({
             ))}
           </div>
         </fieldset>
-        <label className="consent">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-          <span>Agreed to marketing messages (untick if they've withdrawn consent)</span>
-        </label>
+        <fieldset className="field">
+          <legend>Agreed to be contacted by (untick if they've withdrawn consent)</legend>
+          <label className="consent">
+            <input type="checkbox" checked={emailC} onChange={(e) => setEmailC(e.target.checked)} />
+            <span>Email</span>
+          </label>
+          <label className="consent">
+            <input type="checkbox" checked={smsC} onChange={(e) => setSmsC(e.target.checked)} />
+            <span>SMS</span>
+          </label>
+          <label className="consent">
+            <input type="checkbox" checked={waC} onChange={(e) => setWaC(e.target.checked)} />
+            <span>WhatsApp</span>
+          </label>
+        </fieldset>
         {error && (
           <p className="error" role="alert">
             {error}

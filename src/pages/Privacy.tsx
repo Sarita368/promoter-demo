@@ -22,15 +22,17 @@ export default function Privacy() {
 
       <h2>What we collect</h2>
       <p>
-        Your name, email address, the music styles you pick, whether you agreed to marketing (with
-        the date and the exact wording you agreed to), and, if you join an event's list, which
-        event. If you're checked in at the door, we record that you arrived.
+        Your first name, email address, city (London or other), the music styles you pick and,
+        if you give one, your phone number. We also record which of email, SMS and WhatsApp you
+        agreed to, the date, and the exact wording you agreed to. If you join an event's list,
+        we note which event, and if you're checked in at the door, that you arrived.
       </p>
 
-      <h2>Why we use it</h2>
+<h2>Why we use it</h2>
       <p>
-        To send you information about events and guestlists you asked to hear about, and to run
-        the guestlist on the night. We rely on your consent for marketing messages.
+        To send you information about events and guestlists you asked to hear about, only through
+        the channels you ticked, and to run the guestlist on the night. We rely on your consent
+        for marketing messages, and we only keep a phone number if you agreed to be contacted on it.
       </p>
 
       <h2>Who sees it</h2>
@@ -45,7 +47,7 @@ export default function Privacy() {
       <h2>Your rights</h2>
       <p>
         You can ask to see, correct or delete your information, and you can withdraw your consent
-        to marketing at any time, by emailing us. You can also complain to the Information
+        for any channel at any time, by emailing us. You can also complain to the Information
         Commissioner's Office (ico.org.uk).
       </p>
     </section>

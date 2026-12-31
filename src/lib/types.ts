@@ -7,9 +7,14 @@ export type Guest = {
   id: string;
   name: string;
   email: string;
+  phone: string | null;
+  city: string;
   genres: string[];
-  marketing_consent: boolean;
+  email_consent: boolean;
+  sms_consent: boolean;
+  whatsapp_consent: boolean;
   consent_at: string | null;
+  source_event_id: string | null;
   created_at: string;
   guest_events: GuestEventLink[];
 };

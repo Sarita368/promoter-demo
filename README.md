@@ -8,13 +8,13 @@ Stack: React + TypeScript (Vite), Supabase (PostgreSQL + logins), Netlify.
 
 **Public side** (for people who go to the nights)
 - Landing page with upcoming events
-- VIP list sign-up (name, email, music styles, **unticked** marketing consent box)
+- VIP list sign-up: first name, email, phone (optional), city, music styles, and **unticked** consent boxes for email, SMS and WhatsApp
 - Confirmation screen and privacy notice
 
 **Private admin side** (for the promoter and door team), at `/admin`
 - Login (invite-only)
 - Dashboard: sign-ups, last 7 days, marketing consent, popular genres, attendance by event
-- Guests: search, filter by genre / event / consent, edit, delete, export CSV
+- Guests: search, filter by genre / event / city / contact consent, edit, delete, export CSV (with phone, city and consent per channel)
 - Events: create, edit, publish/unpublish, delete
 - Door check-in per event, designed for a phone: big buttons, search, add or remove people, CSV export
 
@@ -36,6 +36,7 @@ npm install
 In Supabase, open **SQL Editor > New query**, then run these two files, in this order:
 1. `supabase/migrations/0001_schema.sql`
 2. `supabase/seed.sql` (made-up demo events and guests)
+3. `supabase/migrations/0002_paul_notes.sql` (Paul's genre list, phone number, city and separate email / SMS / WhatsApp consent. It also converts the demo data.)
 
 ### 4. Connect the app
 ```powershell
@@ -74,4 +75,5 @@ If you change the genre list, change it in both `src/lib/genres.ts` and the `all
 
 ## Safe-use rules
 - Use made-up data only.
+- The demo's phone numbers are in the reserved 07700 900xxx range. Don't enter real ones.
 - Don't commit `.env` or any key. If a secret is ever committed, rotate it in Supabase.
