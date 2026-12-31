@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { brand } from "../brand";
-import { CITIES, GENRES } from "../lib/genres";
+import { useCities } from "../lib/data";
+import { GENRES } from "../lib/genres";
 import { normalizePhone } from "../lib/phone";
 import { isConfigured, supabase } from "../lib/supabase";
 
@@ -18,7 +19,7 @@ function friendlyError(message: string): string {
   if (message.includes("phone_required")) return "Add your phone number for SMS or WhatsApp updates.";
   if (message.includes("phone_needs_consent"))
     return "Tick SMS or WhatsApp if you'd like updates on your phone, or clear the number.";
-  if (message.includes("invalid_city")) return "Please choose London or Other.";
+  if (message.includes("invalid_city")) return "Please choose a city from the list.";
   return "Something went wrong. Please try again.";
 }
 
@@ -28,6 +29,8 @@ export default function Signup() {
   const rawEvent = params.get("event");
   const eventId = rawEvent && UUID.test(rawEvent) ? rawEvent : null;
 
+  const { cities } = useCities();
+  const cityOptions = [...cities.map((c) => c.name), "Other"];
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -154,7 +157,7 @@ export default function Signup() {
         <fieldset className="field">
           <legend>City</legend>
           <div className="chips">
-            {CITIES.map((c) => (
+            {cityOptions.map((c) => (
               <label key={c} className={`chip ${city === c ? "chip-on" : ""}`}>
                 <input
                   type="radio"

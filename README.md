@@ -37,6 +37,7 @@ In Supabase, open **SQL Editor > New query**, then run these two files, in this 
 1. `supabase/migrations/0001_schema.sql`
 2. `supabase/seed.sql` (made-up demo events and guests)
 3. `supabase/migrations/0002_paul_notes.sql` (Paul's genre list, phone number, city and separate email / SMS / WhatsApp consent. It also converts the demo data.)
+4. `supabase/migrations/0003_marketplace.sql` (cities, promoter/brand pages, ticket prices, and demo events across 13 cities. Ticket prices are display only: there is no checkout or payment yet.)
 
 ### 4. Connect the app
 ```powershell

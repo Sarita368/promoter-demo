@@ -16,9 +16,13 @@ export default function Layout() {
           <span className="brand-name">{brand.name}</span>
           {brand.demo.enabled && <span className="demo-pill">{brand.demo.label}</span>}
         </Link>
-        <Link to="/signup" className="btn btn-small">
-          Join the VIP list
-        </Link>
+        <nav className="site-nav" aria-label="Main">
+          <Link to="/events">Events</Link>
+          <Link to="/cities">Cities</Link>
+          <Link to="/signup" className="btn btn-small">
+            Join the VIP list
+          </Link>
+        </nav>
       </header>
 
       <main className="site-main">

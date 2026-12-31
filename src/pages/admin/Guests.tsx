@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { supabase } from "../../lib/supabase";
-import { CITIES, GENRES } from "../../lib/genres";
+import { useCities } from "../../lib/data";
+import { GENRES } from "../../lib/genres";
 import { downloadCsv } from "../../lib/csv";
 import { fmtDate, todayStamp } from "../../lib/format";
 import { normalizePhone } from "../../lib/phone";
@@ -15,6 +16,8 @@ function channelsOf(g: Pick<Guest, "email_consent" | "sms_consent" | "whatsapp_c
 }
 
 export default function Guests() {
+  const { cities } = useCities();
+  const cityOptions = [...cities.map((c) => c.name), "Other"];
   const [guests, setGuests] = useState<Guest[]>([]);
   const [events, setEvents] = useState<EventRow[]>([]);
   const [state, setState] = useState<"loading" | "error" | "ready">("loading");
@@ -151,7 +154,7 @@ export default function Guests() {
         </select>
         <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="Filter by city">
           <option value="">Any city</option>
-          {CITIES.map((c) => (
+          {cityOptions.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
@@ -250,6 +253,8 @@ function GuestEditor({
   onClose: () => void;
   onSaved: (g: Editable) => void;
 }) {
+  const { cities } = useCities();
+  const cityOptions = [...cities.map((c) => c.name), "Other"];
   const [name, setName] = useState(guest.name);
   const [email, setEmail] = useState(guest.email);
   const [phone, setPhone] = useState(guest.phone ?? "");
@@ -321,7 +326,7 @@ function GuestEditor({
         <label className="field">
           <span>City</span>
           <select value={city} onChange={(e) => setCity(e.target.value)}>
-            {CITIES.map((c) => (
+            {cityOptions.map((c) => (
               <option key={c}>{c}</option>
             ))}
           </select>

@@ -16,5 +16,3 @@ export const GENRES = [
 ] as const;
 
 export type Genre = (typeof GENRES)[number];
-
-export const CITIES = ["London", "Other"] as const;

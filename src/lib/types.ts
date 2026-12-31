@@ -28,5 +28,37 @@ export type EventRow = {
   description: string | null;
   capacity: number | null;
   is_published: boolean;
+  city_slug: string | null;
+  organiser_id: string | null;
+  image_url: string | null;
   created_at: string;
+};
+
+export type City = {
+  slug: string;
+  name: string;
+  country: string;
+  sort_order: number;
+};
+
+export type Organiser = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+};
+
+export type TicketType = {
+  id: string;
+  name: string;
+  price_pence: number;
+  quantity: number | null;
+  sort_order: number;
+};
+
+/** An event as shown on the public site, with its city, organiser and ticket prices attached */
+export type PublicEventFull = EventRow & {
+  cities: { name: string; slug: string } | null;
+  organisers: { name: string; slug: string } | null;
+  ticket_types: Pick<TicketType, "price_pence">[];
 };

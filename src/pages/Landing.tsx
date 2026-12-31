@@ -1,86 +1,171 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useMemo, useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { brand } from "../brand";
-import { isConfigured, supabase, type PublicEvent } from "../lib/supabase";
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import CityTile from "../components/CityTile";
+import EventCard from "../components/EventCard";
+import { useCities, useOrganisers, useUpcomingEvents } from "../lib/data";
+import { GENRES } from "../lib/genres";
+import { isConfigured } from "../lib/supabase";
+import { gradientFor } from "../lib/theme";
 
 export default function Landing() {
-  const [events, setEvents] = useState<PublicEvent[]>([]);
-  const [state, setState] = useState<"loading" | "ready" | "error">("loading");
+  const navigate = useNavigate();
+  const { events, state } = useUpcomingEvents();
+  const { cities } = useCities();
+  const organisers = useOrganisers();
+  const [q, setQ] = useState("");
+  const [citySlug, setCitySlug] = useState("");
 
-  useEffect(() => {
-    if (!isConfigured) {
-      setState("error");
-      return;
-    }
-    supabase
-      .from("events")
-      .select("id,title,event_date,venue,genre,description")
-      .gte("event_date", new Date().toISOString())
-      .order("event_date", { ascending: true })
-      .limit(6)
-      .then(({ data, error }) => {
-        if (error) {
-          setState("error");
-        } else {
-          setEvents(data ?? []);
-          setState("ready");
-        }
-      });
-  }, []);
+  const featured = events[0];
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const e of events) if (e.city_slug) m.set(e.city_slug, (m.get(e.city_slug) ?? 0) + 1);
+    return m;
+  }, [events]);
+
+  function search(e: FormEvent) {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    if (q.trim()) params.set("q", q.trim());
+    if (citySlug) params.set("city", citySlug);
+    navigate(`/events?${params.toString()}`);
+  }
+
+  const homeCities = cities.slice(0, 5);
 
   return (
     <>
-      <section className="hero">
-        <p className="eyebrow">{brand.city} events</p>
-        <h1>{brand.name}</h1>
-        <p className="lead">{brand.tagline}</p>
-        <Link to="/signup" className="btn">
-          {brand.copy.heroButton}
-        </Link>
+      <section className="hero hero-market">
+        <div className="hero-copy">
+          <p className="eyebrow">{brand.city} and beyond</p>
+          <h1>Your next night out starts here</h1>
+          <p className="lead">{brand.tagline}</p>
+
+          <form className="search-bar" onSubmit={search} role="search">
+            <input
+              type="search"
+              placeholder="Search events, artists, venues"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              aria-label="Search events"
+            />
+            <select value={citySlug} onChange={(e) => setCitySlug(e.target.value)} aria-label="City">
+              <option value="">All cities</option>
+              {cities.map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <button className="btn" type="submit">
+              Search
+            </button>
+          </form>
+
+          <Link to="/signup" className="btn btn-outline">
+            {brand.copy.heroButton}
+          </Link>
+        </div>
+
+        {featured && (
+          <Link
+            to={`/event/${featured.id}`}
+            className="hero-feature"
+            style={featured.image_url ? undefined : { background: gradientFor(featured.genre ?? featured.title) }}
+          >
+            {featured.image_url && <img src={featured.image_url} alt="" />}
+            <span className="hero-feature-body">
+              <span className="eyebrow">Next up</span>
+              <strong>{featured.title}</strong>
+              <span>
+                {featured.venue}
+                {featured.cities ? ` · ${featured.cities.name}` : ""}
+              </span>
+              <span className="btn btn-small">Get tickets</span>
+            </span>
+          </Link>
+        )}
       </section>
 
       <section aria-labelledby="events-heading">
-        <h2 id="events-heading">Upcoming events</h2>
+        <div className="section-head">
+          <h2 id="events-heading">Upcoming events</h2>
+          <Link to="/events">View all events</Link>
+        </div>
 
         {state === "loading" && <p className="muted">Loading events…</p>}
         {state === "error" && (
           <p className="notice">
             Events can't be loaded right now.
-            {!isConfigured && " (The database isn't connected yet: see README step 3.)"}
+            {!isConfigured && " (The database isn't connected yet: see README step 4.)"}
           </p>
         )}
         {state === "ready" && events.length === 0 && (
           <p className="muted">No upcoming events yet. Join the list to hear first.</p>
         )}
 
-        <ul className="event-list">
-          {events.map((ev) => (
-            <li key={ev.id} className="card event-card">
-              <div>
-                <p className="event-date">{formatDate(ev.event_date)}</p>
-                <h3>{ev.title}</h3>
-                <p className="muted">{ev.venue}</p>
-                {ev.description && <p>{ev.description}</p>}
-              </div>
-              <div className="event-actions">
-                {ev.genre && <span className="tag">{ev.genre}</span>}
-                <Link to={`/signup?event=${ev.id}`} className="btn btn-outline btn-small">
-                  {brand.copy.eventButton}
-                </Link>
-              </div>
-            </li>
+        <div className="event-grid">
+          {events.slice(0, 8).map((ev) => (
+            <EventCard key={ev.id} ev={ev} />
           ))}
-        </ul>
+        </div>
+      </section>
+
+      {homeCities.length > 0 && (
+        <section aria-labelledby="cities-heading">
+          <div className="section-head">
+            <h2 id="cities-heading">Explore by city</h2>
+            <Link to="/cities">View all cities</Link>
+          </div>
+          <div className="city-grid">
+            {homeCities.map((c, i) => (
+              <CityTile
+                key={c.slug}
+                city={c}
+                className={i === 0 ? "city-wide" : ""}
+                count={counts.get(c.slug) ?? 0}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="music-heading">
+        <h2 id="music-heading">Browse by music</h2>
+        <div className="chips">
+          {GENRES.map((g) => (
+            <Link key={g} to={`/events?genre=${encodeURIComponent(g)}`} className="chip">
+              {g}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {organisers.length > 0 && (
+        <section aria-labelledby="orgs-heading">
+          <h2 id="orgs-heading">Promoters on the platform</h2>
+          <div className="org-grid">
+            {organisers.map((o) => (
+              <Link key={o.id} to={`/organiser/${o.slug}`} className="card org-card">
+                <span className="org-mark" style={{ background: gradientFor(o.name) }}>
+                  {o.name.slice(0, 2).toUpperCase()}
+                </span>
+                <strong>{o.name}</strong>
+                {o.description && <span className="muted small">{o.description}</span>}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="cta-band">
+        <h2>Never miss a night</h2>
+        <p className="muted">
+          Get first access to tickets, guestlist and secret locations, matched to the music you like.
+        </p>
+        <Link to="/signup" className="btn">
+          {brand.copy.formButton}
+        </Link>
       </section>
     </>
   );

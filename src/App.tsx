@@ -4,6 +4,11 @@ import Layout from "./components/Layout";
 import AdminGuard from "./components/AdminGuard";
 import AdminLayout from "./components/AdminLayout";
 import Landing from "./pages/Landing";
+import Browse from "./pages/Browse";
+import Cities from "./pages/Cities";
+import City from "./pages/City";
+import EventPage from "./pages/EventPage";
+import Organiser from "./pages/Organiser";
 import Signup from "./pages/Signup";
 import Confirmation from "./pages/Confirmation";
 import Privacy from "./pages/Privacy";
@@ -20,6 +25,11 @@ export default function App() {
         <Route element={<Layout />}>
           {/* Public */}
           <Route path="/" element={<Landing />} />
+          <Route path="/events" element={<Browse />} />
+          <Route path="/event/:id" element={<EventPage />} />
+          <Route path="/cities" element={<Cities />} />
+          <Route path="/city/:slug" element={<City />} />
+          <Route path="/organiser/:slug" element={<Organiser />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/confirmed" element={<Confirmation />} />
           <Route path="/privacy" element={<Privacy />} />
