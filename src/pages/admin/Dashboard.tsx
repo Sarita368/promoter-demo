@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { Calendar, Clock, Pie, Ring } from "../../components/DashWidgets";
 import { supabase } from "../../lib/supabase";
 import { fmtDateTime } from "../../lib/format";
 import type { EventRow } from "../../lib/types";
@@ -7,6 +8,7 @@ import type { EventRow } from "../../lib/types";
 type GuestLite = {
   id: string;
   genres: string[];
+  city: string;
   created_at: string;
   email_consent: boolean;
   sms_consent: boolean;
@@ -22,7 +24,7 @@ export default function Dashboard() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from("guests").select("id,genres,created_at,email_consent,sms_consent,whatsapp_consent"),
+      supabase.from("guests").select("id,city,genres,created_at,email_consent,sms_consent,whatsapp_consent"),
       supabase.from("events").select("*").order("event_date", { ascending: false }),
       supabase.from("guest_events").select("event_id,checked_in_at"),
     ]).then(([g, e, l]) => {
@@ -39,7 +41,10 @@ export default function Dashboard() {
     const genreCounts = new Map<string, number>();
     for (const g of guests) for (const x of g.genres) genreCounts.set(x, (genreCounts.get(x) ?? 0) + 1);
     const genres = [...genreCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const cityCounts = new Map<string, number>();
+    for (const g of guests) cityCounts.set(g.city, (cityCounts.get(g.city) ?? 0) + 1);
     return {
+      cities: [...cityCounts.entries()].sort((a, b) => b[1] - a[1]),
       total: guests.length,
       lastWeek: guests.filter((g) => new Date(g.created_at).getTime() >= weekAgo).length,
       email: guests.filter((g) => g.email_consent).length,
@@ -61,8 +66,17 @@ export default function Dashboard() {
     return { ev, listed: mine.length, arrived: mine.filter((l) => l.checked_in_at).length };
   });
 
+  // events are newest first, so the last future one is the soonest
+  const next = events.filter((e) => new Date(e.event_date).getTime() > Date.now()).pop();
+
   return (
-    <>
+    <div className="dash">
+      <aside className="dash-side dash-left">
+        <Clock next={next} />
+        <Calendar events={events} />
+      </aside>
+
+      <div className="dash-main">
       <h1>Dashboard</h1>
 
       <div className="stat-grid">
@@ -122,6 +136,7 @@ export default function Dashboard() {
               </p>
             </div>
             <div className="event-actions">
+              <Ring value={arrived} of={listed} size={64} />
               <strong>
                 {arrived} arrived / {listed} listed
                 {ev.capacity ? ` · capacity ${ev.capacity}` : ""}
@@ -134,6 +149,18 @@ export default function Dashboard() {
         ))}
         {perEvent.length === 0 && <p className="muted">No events yet.</p>}
       </ul>
-    </>
+      </div>
+
+      <aside className="dash-side dash-right">
+        <div className="card dash-centre">
+          <strong>Overall arrivals</strong>
+          <Ring value={stats.arrived} of={stats.listed} />
+          <p className="muted small">
+            {stats.arrived} of {stats.listed} on guest lists
+          </p>
+        </div>
+        <Pie title="Sign-ups by city" data={stats.cities} />
+      </aside>
+    </div>
   );
 }
