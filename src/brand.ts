@@ -13,6 +13,14 @@ export const brand = {
   // Shown in the header instead of an image logo. Replace with an <img> later.
   logoText: "NF",
 
+  // "Website and database by ..." line in the footer. Set enabled to false to hide it.
+  credit: {
+    enabled: true,
+    text: "Website and database by",
+    name: "Bescode",
+    url: "https://bescode.co.uk",
+  },
+
   colors: {
     background: "#0e0b14",
     surface: "#1a1524",

@@ -746,3 +746,7 @@ fieldset.field .consent {
 .ring::before { content: ""; position: absolute; inset: 12%; border-radius: 50%; background: var(--surface); }
 .ring span { position: relative; font-weight: 800; font-size: 0.9rem; }
 .dash-centre { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+
+.site-footer { flex-wrap: wrap; }
+.footer-credit { flex-basis: 100%; text-align: center; font-size: 0.85rem; color: var(--textMuted); }
+.footer-credit a { color: var(--text); font-weight: 600; }

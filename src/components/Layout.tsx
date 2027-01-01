@@ -38,6 +38,14 @@ export default function Layout() {
           <Link to="/privacy">Privacy notice</Link>
           <Link to="/admin">Admin</Link>
         </span>
+        {brand.credit.enabled && (
+          <span className="footer-credit">
+            {brand.credit.text}{" "}
+            <a href={brand.credit.url} target="_blank" rel="noopener noreferrer">
+              {brand.credit.name}
+            </a>
+          </span>
+        )}
       </footer>
     </div>
   );
