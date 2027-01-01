@@ -17,7 +17,8 @@ export const brand = {
   credit: {
     enabled: true,
     text: "Website and database by",
-    name: "Bescode",
+    nameFirst: "Bes", // shown in Bescode lilac
+    nameRest: "code",
     url: "https://bescode.co.uk",
   },
 

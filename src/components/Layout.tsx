@@ -42,7 +42,8 @@ export default function Layout() {
           <span className="footer-credit">
             {brand.credit.text}{" "}
             <a href={brand.credit.url} target="_blank" rel="noopener noreferrer">
-              {brand.credit.name}
+              <span className="credit-lilac">{brand.credit.nameFirst}</span>
+              {brand.credit.nameRest}
             </a>
           </span>
         )}

@@ -750,3 +750,4 @@ fieldset.field .consent {
 .site-footer { flex-wrap: wrap; }
 .footer-credit { flex-basis: 100%; text-align: center; font-size: 0.85rem; color: var(--textMuted); }
 .footer-credit a { color: var(--text); font-weight: 600; }
+.credit-lilac { color: #9b85ff; }
