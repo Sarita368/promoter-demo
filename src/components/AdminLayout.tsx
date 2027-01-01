@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { brand } from "../brand";
 import { useAuth } from "../lib/auth";
 
 export default function AdminLayout() {
@@ -20,7 +21,7 @@ export default function AdminLayout() {
           </NavLink>
         </nav>
         <div className="admin-user">
-          <span className="muted small">{session?.user.email}</span>
+          <span className="muted small">{brand.demo.enabled ? "Demo admin" : session?.user.email}</span>
           <button className="btn btn-outline btn-small" onClick={signOut}>
             Sign out
           </button>
