@@ -698,3 +698,19 @@ fieldset.field .consent {
 .ticket-row { display: flex; gap: 0.5rem; margin-bottom: 0.5rem; }
 .ticket-row input:first-child { flex: 1; }
 .ticket-row input:nth-child(2) { width: 6rem; }
+
+/* City photos: one shared tint so they look like a set */
+.city-tile, .city-banner { position: relative; isolation: isolate; overflow: hidden; }
+.city-tile::before, .city-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(160deg, rgba(125, 90, 255, 0.35), rgba(255, 77, 141, 0.25) 50%, rgba(14, 11, 20, 0.9));
+}
+.city-tile { transition: transform 0.2s; }
+.city-tile:hover { transform: scale(1.03); }
+.city-banner { min-height: 240px; display: flex; flex-direction: column; justify-content: flex-end; }
+.city-grid-photos { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.city-grid-photos .city-tile { aspect-ratio: 3 / 2; }
+.city-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 1rem 0; }
+.city-filter { background: none; border: 1px solid var(--border); border-radius: 999px; color: var(--text); padding: 0.5rem 1.1rem; font: inherit; cursor: pointer; }
+.city-filter-on { background: var(--primary); border-color: var(--primary); color: var(--primaryText); }
+.city-filters input { max-width: 240px; margin-left: auto; }

@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import EventCard from "../components/EventCard";
 import { useCities, useUpcomingEvents } from "../lib/data";
-import { gradientFor } from "../lib/theme";
+import { cityBackground } from "../lib/theme";
 
 export default function City() {
   const { slug = "" } = useParams();
@@ -24,7 +24,7 @@ export default function City() {
       <p>
         <Link to="/cities">← All cities</Link>
       </p>
-      <div className="page-banner" style={{ background: gradientFor(city?.name ?? slug) }}>
+      <div className="page-banner city-banner" style={{ background: cityBackground(slug, city?.name ?? slug) }}>
         <h1>{city?.name ?? "…"}</h1>
         <p>{city?.country}</p>
       </div>

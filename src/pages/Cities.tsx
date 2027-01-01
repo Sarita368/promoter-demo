@@ -1,6 +1,11 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import CityTile from "../components/CityTile";
 import { useCities, useUpcomingEvents } from "../lib/data";
+
+/** Which filter a country sits under. Add new European countries to this list. */
+const EUROPE = ["Spain", "Portugal", "Netherlands", "Germany", "France", "Italy", "Greece", "Croatia", "Ireland"];
+const regionOf = (country: string) =>
+  country === "UK" ? "UK" : EUROPE.includes(country) ? "Europe" : "Worldwide";
 
 export default function Cities() {
   const { cities, loading } = useCities();
@@ -12,25 +17,46 @@ export default function Cities() {
     return m;
   }, [events]);
 
-  const uk = cities.filter((c) => c.country === "UK");
-  const europe = cities.filter((c) => c.country !== "UK");
+  const [region, setRegion] = useState("All");
+  const [search, setSearch] = useState("");
+
+  const shown = cities.filter(
+    (c) =>
+      (region === "All" || regionOf(c.country) === region) &&
+      `${c.name} ${c.country}`.toLowerCase().includes(search.trim().toLowerCase()),
+  );
 
   return (
     <>
       <h1>Explore by city</h1>
-      <p className="lead">Discover new, exciting events from cities around the country and Europe.</p>
+      <p className="lead">Discover new, exciting events from cities around the UK and beyond.</p>
       {loading && <p className="muted">Loading…</p>}
 
-      {uk.length > 0 && <h2>United Kingdom</h2>}
-      <div className="city-grid city-grid-even">
-        {uk.map((c) => (
-          <CityTile key={c.slug} city={c} count={counts.get(c.slug) ?? 0} />
+
+      <div className="city-filters">
+        {["All", "UK", "Europe", "Worldwide"].map((r) => (
+          <button
+            key={r}
+            type="button"
+            className={`city-filter ${region === r ? "city-filter-on" : ""}`}
+            aria-pressed={region === r}
+            onClick={() => setRegion(r)}
+          >
+            {r}
+          </button>
         ))}
+        <input
+          type="search"
+          placeholder="Search cities"
+          aria-label="Search cities"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
       </div>
 
-      {europe.length > 0 && <h2>Europe</h2>}
-      <div className="city-grid city-grid-even">
-        {europe.map((c) => (
+      {!loading && shown.length === 0 && <p className="muted">No cities to show.</p>}
+      <div className="city-grid city-grid-photos">
+        {shown.map((c) => (
           <CityTile key={c.slug} city={c} count={counts.get(c.slug) ?? 0} />
         ))}
       </div>

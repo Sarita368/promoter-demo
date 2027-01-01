@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { gradientFor } from "../lib/theme";
+import { cityBackground } from "../lib/theme";
 import type { City } from "../lib/types";
 
 export default function CityTile({
@@ -15,7 +15,7 @@ export default function CityTile({
     <Link
       to={`/city/${city.slug}`}
       className={`city-tile ${className}`}
-      style={{ background: gradientFor(city.name) }}
+      style={{ background: cityBackground(city.slug, city.name) }}
     >
       <span className="city-name">{city.name}</span>
       {count !== undefined && (
