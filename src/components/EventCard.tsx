@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { fromPrice } from "../lib/data";
-import { gradientFor } from "../lib/theme";
+import { eventPhoto, gradientFor } from "../lib/theme";
 import type { PublicEventFull } from "../lib/types";
 
 export default function EventCard({ ev }: { ev: PublicEventFull }) {
@@ -11,9 +11,9 @@ export default function EventCard({ ev }: { ev: PublicEventFull }) {
     <Link to={`/event/${ev.id}`} className="ecard">
       <div
         className="ecard-img"
-        style={ev.image_url ? undefined : { background: gradientFor(ev.genre ?? ev.title) }}
+        style={eventPhoto(ev) ? undefined : { background: gradientFor(ev.genre ?? ev.title) }}
       >
-        {ev.image_url && <img src={ev.image_url} alt="" loading="lazy" />}
+        {eventPhoto(ev) && <img src={eventPhoto(ev)!} alt="" loading="lazy" />}
         <span className="date-badge">
           <b>{d.getDate()}</b>
           {d.toLocaleString("en-GB", { month: "short" })}

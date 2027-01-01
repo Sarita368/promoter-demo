@@ -4,7 +4,7 @@ import { brand } from "../brand";
 import { money } from "../lib/data";
 import { fmtDateTime } from "../lib/format";
 import { supabase } from "../lib/supabase";
-import { gradientFor } from "../lib/theme";
+import { eventPhoto, gradientFor } from "../lib/theme";
 import type { EventRow, Organiser, TicketType } from "../lib/types";
 
 type FullEvent = EventRow & {
@@ -53,9 +53,9 @@ export default function EventPage() {
 
       <div
         className="event-hero"
-        style={ev.image_url ? undefined : { background: gradientFor(ev.genre ?? ev.title) }}
+        style={eventPhoto(ev) ? undefined : { background: gradientFor(ev.genre ?? ev.title) }}
       >
-        {ev.image_url && <img src={ev.image_url} alt="" />}
+        {eventPhoto(ev) && <img src={eventPhoto(ev)!} alt="" />}
         <div className="event-hero-body">
           {ev.genre && <span className="tag tag-on-img">{ev.genre}</span>}
           <h1>{ev.title}</h1>

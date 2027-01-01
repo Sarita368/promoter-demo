@@ -12,3 +12,27 @@ export function gradientFor(seed: string): string {
 export function cityBackground(slug: string, name: string): string {
   return `url(/tiles/${slug}.jpg) center / cover, ${gradientFor(name)}`;
 }
+
+/** Local demo photos in public/event-tiles, matched by event title */
+const EVENT_PHOTOS: Record<string, string> = {
+  "Midnight Warehouse": "midnight-warehouse",
+  "Low End Theory Night": "low-end-theory-night",
+  "Sunday Soul Session": "sunday-soul-session",
+  "Autumn Closer (past)": "autumn-closer",
+  "Afro Nights: Summer Edit": "afro-nights",
+  "Bassline Sessions": "bassline-sessions",
+  "Arena Night Out": "arena-night-out",
+  "Leeds Jungle Takeover": "leeds-jungle-takeover",
+  "Docklands Techno": "docklands-techno",
+  "Sunset Terrace Opening": "sunset-terrace-opening",
+  "Canal Side Jazz": "canal-side-jazz",
+  "Berlin Warehouse Weekender": "berlin-warehouse-weekender",
+  "Algarve Sunset Sessions": "algarve-sunset-sessions",
+  "Pattaya Beach Party": "pattaya-beach-party",
+};
+
+export function eventPhoto(ev: { title: string; image_url: string | null }): string | null {
+  if (ev.image_url) return ev.image_url;
+  const file = EVENT_PHOTOS[ev.title];
+  return file ? `/event-tiles/${file}.jpg` : null;
+}

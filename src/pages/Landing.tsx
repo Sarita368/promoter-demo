@@ -6,7 +6,7 @@ import EventCard from "../components/EventCard";
 import { useCities, useOrganisers, useUpcomingEvents } from "../lib/data";
 import { GENRES } from "../lib/genres";
 import { isConfigured } from "../lib/supabase";
-import { gradientFor } from "../lib/theme";
+import { eventPhoto, gradientFor } from "../lib/theme";
 
 export default function Landing() {
   const navigate = useNavigate();
@@ -71,9 +71,9 @@ export default function Landing() {
           <Link
             to={`/event/${featured.id}`}
             className="hero-feature"
-            style={featured.image_url ? undefined : { background: gradientFor(featured.genre ?? featured.title) }}
+            style={eventPhoto(featured) ? undefined : { background: gradientFor(featured.genre ?? featured.title) }}
           >
-            {featured.image_url && <img src={featured.image_url} alt="" />}
+            {eventPhoto(featured) && <img src={eventPhoto(featured)!} alt="" />}
             <span className="hero-feature-body">
               <span className="eyebrow">Next up</span>
               <strong>{featured.title}</strong>
