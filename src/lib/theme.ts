@@ -30,6 +30,7 @@ const EVENT_PHOTOS: Record<string, string> = {
   "Algarve Sunset Sessions": "algarve-sunset-sessions",
   "Pattaya Beach Party": "pattaya-beach-party",
   "Lovers Rock": "lovers-rock",
+  "Underground Secrets": "underground-secrets",
 };
 
 export function eventPhoto(ev: { title: string; image_url: string | null }): string | null {
